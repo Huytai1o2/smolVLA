@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="vi">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgriVLA · Camera trực tiếp</title>
+  <link rel="stylesheet" href="/demo.css">
+  <script src="/hybrid_live.js" defer></script>
+</head>
+
+<body>
+  <header class="hero live-hero">
+    <div class="brand"><span>AGRI</span>VLA</div>
+    <div class="hero-copy">
+      <p id="liveModelName" class="eyebrow"></p>
+      <h1>Camera tưới ba vùng</h1>
+      <p>Xem ảnh mới nhất từ từng camera và kết quả suy luận mỗi 10 giây.</p>
+    </div>
+    <div id="modelStatus" class="status loading" role="status"><i></i><span>Đang tải model</span></div>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="section-title">
+        <h2>Ảnh ba khu vực</h2>
+        <p id="cameraStatus">Đang chờ ảnh camera.</p>
+      </div>
+      <div class="zones" id="cameraZones"></div>
+    </section>
+
+    <section class="panel prompt-panel live-instruction" id="instructionPanel">
+      <div class="section-title">
+        <h2><label for="instruction">Câu lệnh</label></h2>
+        <p id="instructionHint">Tiếng Việt hoặc tiếng Anh · <kbd>Enter</kbd> để gửi</p>
+      </div>
+      <div class="instruction-box">
+        <textarea id="instruction" rows="2" maxlength="1000" enterkeyhint="send" disabled
+          aria-describedby="instructionHint instructionStatus"
+          placeholder="Ví dụ: Chỉ tưới vùng 2 nếu đạt ngưỡng héo."></textarea>
+
+        <button type="button" id="micButton" class="mic-button" data-state="idle" aria-label="Thu âm câu lệnh" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="9" y="3" width="6" height="11" rx="3" />
+            <path d="M5 11a7 7 0 0 0 14 0M12 18v3" />
+          </svg>
+          <span></span>
+        </button>
+      </div>
+      <p id="instructionStatus" class="instruction-status" role="status">Đang chờ lượt suy luận.</p>
+      <p id="instructionError" class="form-error" role="alert" hidden></p>
+    </section>
+
+    <section class="panel results live-results">
+      <div class="section-title">
+        <h2>Kết quả dự đoán</h2>
+        <p id="cycleStatus" role="status">Đang chờ model.</p>
+      </div>
+      <div class="valves" id="valveResults" hidden></div>
+      <div class="raw-result">
+        <div><span>Mức tưới [vùng 1, 2, 3]</span><code id="quantizedAction">N/A</code></div>
+        <div><span id="modelDetailLabel">Chi tiết model</span><code id="modelDetail">N/A</code></div>
+        <div><span>Câu lệnh đã dùng</span><code id="usedInstruction">N/A</code></div>
+      </div>
+      <p id="resultTime" class="fine-print" hidden></p>
+    </section>
+  </main>
+</body>
+
+</html>

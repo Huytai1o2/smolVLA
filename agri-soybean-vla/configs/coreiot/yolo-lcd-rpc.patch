@@ -1,0 +1,178 @@
+diff --git a/platformio.ini b/platformio.ini
+index 655295e..16ed87e 100644
+--- a/platformio.ini
++++ b/platformio.ini
+@@ -10,5 +10,5 @@
+ 
+ [env:yolo_uno]
+-platform = https://github.com/platformio/platform-espressif32.git
++platform = espressif32@6.12.0
+ board = yolo_uno
+ framework = arduino
+diff --git a/src/main.cpp b/src/main.cpp
+index d432e3c..80420e3 100644
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -2,4 +2,5 @@
+ #include <WiFi.h>
+ #include <Arduino_MQTT_Client.h>
++#include <RPC_Callback.h>
+ #include <ThingsBoard.h>
+ #include <LiquidCrystal_I2C.h>
+@@ -40,4 +41,8 @@ bool active[3] = {false, false, false};
+ unsigned long lastCmdAt = 0;
+ String serialLine;
++int pendingRpcVector[3];
++bool rpcPending = false;
++bool rpcSubscribed = false;
++uint32_t lastRpcSubscribeAttempt = 0;
+ 
+ // Send zone data immediately after a change and after reconnecting.
+@@ -74,4 +79,71 @@ void allOff()
+ }
+ 
++void applyLevels(const int (&values)[3])
++{
++  for (int i = 0; i < 3; ++i)
++  {
++    level[i] = values[i];
++    active[i] = level[i] > 0;
++  }
++  lastCmdAt = millis();
++  render();
++  zoneTelemetryPending = true;
++}
++
++bool decodeActionVector(RPC_Data &params, int (&values)[3])
++{
++  const JsonArrayConst array = params["action_vector"].as<JsonArrayConst>();
++  if (array.isNull() || array.size() != 3)
++    return false;
++  for (int i = 0; i < 3; ++i)
++  {
++    const JsonVariantConst entry = array[i];
++    if (!entry.is<int>() || entry.as<int>() < 0 || entry.as<int>() > 3)
++      return false;
++    values[i] = entry.as<int>();
++  }
++  return true;
++}
++
++RPC_Response actionReply(const char *status)
++{
++  // This SDK serializes the returned JsonVariant after the callback returns.
++  static StaticJsonDocument<JSON_OBJECT_SIZE(1)> body;
++  body.clear();
++  body["status"] = status;
++  return RPC_Response(body.as<JsonVariant>());
++}
++
++RPC_Response queueActionVector(RPC_Data &params)
++{
++  int values[3];
++  if (!decodeActionVector(params, values))
++  {
++    Serial.println("[RPC] invalid_vector");
++    return actionReply("invalid_vector");
++  }
++  if (rpcPending)
++  {
++    Serial.println("[RPC] busy");
++    return actionReply("busy");
++  }
++  for (int i = 0; i < 3; ++i)
++    pendingRpcVector[i] = values[i];
++  rpcPending = true;
++  Serial.printf("[RPC] queued action_vector=[%d,%d,%d]\n", values[0], values[1], values[2]);
++  return actionReply("queued");
++}
++
++const RPC_Callback actionRpc("setActionVector", queueActionVector);
++
++void applyPendingRpc()
++{
++  if (!rpcPending)
++    return;
++  applyLevels(pendingRpcVector);
++  rpcPending = false;
++  Serial.printf("[LCD] Applied action_vector=[%d,%d,%d]\n", level[0], level[1], level[2]);
++}
++
+ void handleLine(const String &s)
+ {
+@@ -87,13 +159,6 @@ void handleLine(const String &s)
+   {
+     for (int i = 0; i < 3; i++)
+-    {
+-      level[i] = constrain(v[i], 0, 3);
+-      active[i] = level[i] > 0;
+-    }
+-
+-    lastCmdAt = millis();
+-    render();
+-    zoneTelemetryPending = true;
+-
++      v[i] = constrain(v[i], 0, 3);
++    applyLevels(v);
+     Serial.println("OK ACT");
+   }
+@@ -129,14 +194,16 @@ void processSerialInput()
+ void sendZoneTelemetry()
+ {
+-  tb.sendTelemetryData("zone1_level", level[0]);
+-  tb.sendTelemetryData("zone2_level", level[1]);
+-  tb.sendTelemetryData("zone3_level", level[2]);
+-
+-  tb.sendTelemetryData("zone1_active", active[0]);
+-  tb.sendTelemetryData("zone2_active", active[1]);
+-  tb.sendTelemetryData("zone3_active", active[2]);
+-
+-  Serial.println("[Core IoT] Zone telemetry sent");
+-  zoneTelemetryPending = false;
++  StaticJsonDocument<JSON_OBJECT_SIZE(6)> frame;
++  frame["zone1_level"] = level[0];
++  frame["zone2_level"] = level[1];
++  frame["zone3_level"] = level[2];
++  frame["zone1_active"] = active[0];
++  frame["zone2_active"] = active[1];
++  frame["zone3_active"] = active[2];
++  if (tb.sendTelemetryJson(frame, measureJson(frame)))
++  {
++    Serial.printf("[Core IoT] zone levels sent [%d,%d,%d]\n", level[0], level[1], level[2]);
++    zoneTelemetryPending = false;
++  }
+ }
+ 
+@@ -173,4 +240,5 @@ void setup()
+ {
+   Serial.begin(SERIAL_DEBUG_BAUD);
++  Serial.println("[boot] LCD demo firmware lcd-rpc-v1");
+ 
+   Wire.begin(SDA_PIN, SCL_PIN);
+@@ -195,4 +263,5 @@ void loop()
+ {
+   // Always process commands from the Python/host application.
++  applyPendingRpc();
+   processSerialInput();
+ 
+@@ -223,4 +292,8 @@ void loop()
+ 
+     // Send the current zone values again after MQTT reconnects.
++    // The SDK retains previous callbacks, so clear it before registering one.
++    tb.RPC_Unsubscribe();
++    rpcSubscribed = false;
++    lastRpcSubscribeAttempt = millis() - 1000U;
+     zoneTelemetryPending = true;
+     tb.sendAttributeData("macAddress", WiFi.macAddress().c_str());
+@@ -228,4 +301,11 @@ void loop()
+   }
+ 
++  if (!rpcSubscribed && millis() - lastRpcSubscribeAttempt >= 1000U)
++  {
++    lastRpcSubscribeAttempt = millis();
++    rpcSubscribed = tb.RPC_Subscribe(actionRpc);
++    Serial.println(rpcSubscribed ? "[RPC] subscribed setActionVector" : "[RPC] subscribe failed");
++  }
++
+   // Periodically refresh telemetry for the Dashboard time-series.
+   if (millis() - previousDataSend >= TELEMETRY_SEND_INTERVAL)

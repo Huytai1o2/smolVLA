@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AgriVLA · Hybrid tưới ba vùng</title>
+  <link rel="stylesheet" href="/demo.css">
+  <script src="/hybrid.js" defer></script>
+</head>
+<body>
+  <header class="hero">
+    <div class="brand"><span>AGRI</span>VLA</div>
+    <div class="hero-copy">
+      <p class="eyebrow">Hybrid Full TRAIN · CPU</p>
+      <h1>Demo tưới ba vùng</h1>
+      <p>Chọn ba ảnh cây đậu nành và nhập một chỉ dẫn để xem mức tưới dự đoán cho từng vùng.</p>
+    </div>
+    <div id="modelStatus" class="status loading"><i></i><span>Đang tải model</span></div>
+  </header>
+
+  <main>
+    <aside id="modelNotice" class="notice warning" hidden></aside>
+    <p id="modelIdentity" class="fine-print"></p>
+    <section id="samplePanel" class="panel" hidden>
+      <h2>Mẫu TRAIN có đáp án</h2>
+      <label for="samplePicker" class="sr-only">Mẫu TRAIN</label>
+      <select id="samplePicker"><option value="">Chọn mẫu TRAIN…</option></select>
+      <p id="expectedTarget"></p>
+    </section>
+    <section class="panel">
+      <div class="section-title">
+        <h2>Ảnh ba khu vực</h2>
+        <p>Mỗi ảnh tối đa 8 MiB.</p>
+      </div>
+      <div class="zones" id="zoneInputs"></div>
+    </section>
+    <section class="panel prompt-panel">
+      <div class="section-title">
+        <h2>Câu lệnh</h2>
+        <p>Nhập tiếng Việt hoặc tiếng Anh.</p>
+      </div>
+      <label for="instruction" class="sr-only">Câu lệnh</label>
+      <textarea id="instruction" rows="3" maxlength="1000" placeholder="Ví dụ: Chỉ tưới vùng 2 nếu đạt ngưỡng héo."></textarea>
+      <div class="prompt-actions">
+        <div class="examples">
+          <button type="button" data-prompt="Chỉ tưới vùng 2 nếu đạt ngưỡng héo.">Chỉ vùng 2</button>
+          <button type="button" data-prompt="Tưới cả 3 vùng ở mức 2.">Tưới cả ba · mức 2</button>
+          <button type="button" data-prompt="Dừng tưới tất cả các vùng.">Dừng tưới</button>
+        </div>
+        <button id="runButton" class="run" type="button" disabled>Chạy suy luận</button>
+      </div>
+      <p id="formError" class="form-error" role="alert" hidden></p>
+    </section>
+    <section id="resultPanel" class="panel results" hidden>
+      <div class="section-title">
+        <h2>Kết quả dự đoán</h2>
+        <p id="latency"></p>
+      </div>
+      <div id="valveResults" class="valves"></div>
+      <div class="raw-result">
+        <p id="targetComparison"></p>
+        <div><span>Mức tưới [vùng 1, 2, 3]</span><code id="quantizedAction"></code></div>
+        <div><span>Yêu cầu model đọc được</span><code id="predictedRequest"></code></div>
+      </div>
+      <p class="fine-print">Mức tưới và trạng thái van trên trang là kết quả mô phỏng.</p>
+    </section>
+  </main>
+</body>
+</html>
