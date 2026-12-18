@@ -1,0 +1,23 @@
+{
+  "profile": {
+    "rank": 8,
+    "alpha": 8,
+    "lr": 0.0001,
+    "full_projections": false,
+    "batch_size": 4,
+    "num_steps": 1,
+    "time_sampling": "endpoint_t1",
+    "expert_targets": "all_linear",
+    "late_vlm_arm": "control"
+  },
+  "config_file": "late_vlm_kv_v1.json",
+  "config_sha256": "0c92b54c3dc529e163ff35f4c543ee6e4ae192e149c4a1e54b76061ef93104a2",
+  "small_case_evidence": null,
+  "validation_evidence": null,
+  "augmentation_source_sha256": null,
+  "initialization": {
+    "native_full_state_resume": "/home/hanhpham/agriVLA/agri-soybean-vla/outputs/train/full-control-research-run1-to12000/full-control-research-run1-to12000-phase-008000/checkpoints/008000/pretrained_model"
+  },
+  "runner_sha256": "91f9af304826107440b7facfb6422795e149974541ee4b2e5953a4b9e40dcd47",
+  "research_run": true
+}

@@ -1,0 +1,98 @@
+{
+  "observation.images.camera1": {
+    "dtype": "image",
+    "shape": [
+      3,
+      256,
+      256
+    ],
+    "names": [
+      "channels",
+      "height",
+      "width"
+    ]
+  },
+  "observation.images.camera2": {
+    "dtype": "image",
+    "shape": [
+      3,
+      256,
+      256
+    ],
+    "names": [
+      "channels",
+      "height",
+      "width"
+    ]
+  },
+  "observation.images.camera3": {
+    "dtype": "image",
+    "shape": [
+      3,
+      256,
+      256
+    ],
+    "names": [
+      "channels",
+      "height",
+      "width"
+    ]
+  },
+  "observation.state": {
+    "dtype": "float32",
+    "shape": [
+      3
+    ],
+    "names": [
+      "valve1_current",
+      "valve2_current",
+      "valve3_current"
+    ]
+  },
+  "action": {
+    "dtype": "float32",
+    "shape": [
+      3
+    ],
+    "names": [
+      "zone1_level",
+      "zone2_level",
+      "zone3_level"
+    ]
+  },
+  "timestamp": {
+    "dtype": "float32",
+    "shape": [
+      1
+    ],
+    "names": null
+  },
+  "frame_index": {
+    "dtype": "int64",
+    "shape": [
+      1
+    ],
+    "names": null
+  },
+  "episode_index": {
+    "dtype": "int64",
+    "shape": [
+      1
+    ],
+    "names": null
+  },
+  "index": {
+    "dtype": "int64",
+    "shape": [
+      1
+    ],
+    "names": null
+  },
+  "task_index": {
+    "dtype": "int64",
+    "shape": [
+      1
+    ],
+    "names": null
+  }
+}

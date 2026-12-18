@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "base": {
+    "repo_id": "lerobot/smolvla_base",
+    "revision": "5e8d12a6e2975b0e5e5fce7c8caf47c371d257b6"
+  },
+  "backbone": {
+    "repo_id": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+    "revision": "7b375e1b73b11138ff12fe22c8f2822d8fe03467"
+  },
+  "lerobot_commit": "7e241bd630a3719a56157a497ce5d08f244784f1",
+  "training_config_sha256": "70011ccda35d46d2984b2e36d528312a0eac948c6a06f12addf03a56246b3a4b",
+  "dataset_lock_sha256": "92111dfa8086eef77b90e9ac47003c43f1847ea07a899e1df3c6232d2f977ba3",
+  "train_stats_sha256": "b06849340aa520815152fd63921b3602ab9278f7c3fd242e600c6a33a086c78f",
+  "train_info_sha256": "34145b7e5560e3eb2d1f908c44ac317b974715c879478fe8dcb58575b4475bab",
+  "assets_lock_sha256": "8e3f66855de7d4b0f944b8ca605fba393e3e4fe46ae5d6e7257d965a9a8d7b68",
+  "optimizer_steps": 0,
+  "gpu_fit_verified": false
+}

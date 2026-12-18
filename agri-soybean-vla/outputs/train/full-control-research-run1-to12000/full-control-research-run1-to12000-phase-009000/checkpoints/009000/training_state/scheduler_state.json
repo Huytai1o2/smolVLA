@@ -1,0 +1,14 @@
+{
+    "base_lrs": [
+        0.0001
+    ],
+    "last_epoch": 9000,
+    "_step_count": 9001,
+    "_get_lr_called_within_step": false,
+    "_last_lr": [
+        0.0001
+    ],
+    "lr_lambdas": [
+        null
+    ]
+}
