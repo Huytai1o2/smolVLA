@@ -1,0 +1,24 @@
+{
+  "version": "late_vlm_kv_v1",
+  "arm": "control",
+  "recipe_sha256": "0c92b54c3dc529e163ff35f4c543ee6e4ae192e149c4a1e54b76061ef93104a2",
+  "implementation_sha256": "695545567c8ac8d72dc8cfc1cba5df5c8ed6d005fa0dcf7ad1fdc1baef0b9c27",
+  "runner_sha256": "f71ea6dd958f20c022fad9d29c2420ee6b8ccea3e934198203d1eb7a0c2e32ca",
+  "engine_sha256": "280ee573edd95de7fcbd40b9990efdb110ec0702dba4205582ac62af750a6349",
+  "source_adapter_sha256": "083aac7c127bc431eb34c761255730973f871097fe36a7383677e775405d5147",
+  "stats_sha256": "b06849340aa520815152fd63921b3602ab9278f7c3fd242e600c6a33a086c78f",
+  "target_modules": "(model\\.vlm_with_expert\\.lm_expert\\..*\\.(q|k|v|o|gate|up|down)_proj|model\\.(state_proj|action_in_proj|action_out_proj|action_time_mlp_in|action_time_mlp_out))",
+  "trainable_parameters": 1756800,
+  "new_optimizer_updates": 9000,
+  "kind": "native_trained_checkpoint",
+  "GPU_backward_verified": false,
+  "fixture_is_resume_proof": false,
+  "inference_inputs": [
+    "observation.images.camera1",
+    "observation.images.camera2",
+    "observation.images.camera3",
+    "observation.state",
+    "task"
+  ],
+  "full_bridge_sha256": "c32e1437d01833174bc9c3cfced4a0ab6d49aed6269a82e558b5899bc1438a72"
+}
